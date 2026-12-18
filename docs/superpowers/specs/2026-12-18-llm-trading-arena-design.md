@@ -1,7 +1,7 @@
 # LLM Trading Arena: design
 
 Date: 2026-12-18
-Status: draft, awaiting approval
+Status: approved for planning (owner: build it in this repo)
 
 ## Intent
 
@@ -159,8 +159,22 @@ data/
   implausible and yfinance split data confirms). Dividends are credited to
   cash on the ex-date using yfinance dividend data. Both are best effort
   and logged.
-- Holidays: if SPY has no new close for the run date, the day is a
-  holiday and the step exits without doing anything except logging that.
+- Trading calendar: the project bundles a list of NYSE holidays (a small
+  TOML table, a few lines per year, maintained by hand). A weekend or a
+  listed holiday is skipped silently. A weekday that is not a listed
+  holiday and for which SPY has no close is a **data error**: nothing is
+  recorded, the step exits non-zero, the workflow shows red. This is
+  deliberately stricter than "no SPY close means holiday", because an
+  empty answer from Yahoo on a normal day is common and must not look
+  like a holiday.
+- Missed days: if a run did not happen (cron skipped, data error), the
+  next run does not back-fill decisions. Asking a model for a decision
+  "as of" a past date would feed it news published after that date, which
+  breaks the look-ahead rule. Instead: pending orders fill at the next
+  run's open and are marked `late_fill`, the gap is recorded in `days`
+  as `missed`, and the dashboard shows both. The daily step therefore
+  always handles exactly one date. A manual dispatch for a past date runs
+  fills and valuation only (`--no-decide`) and never calls a model.
 
 ### What a model sees each day
 
@@ -220,6 +234,16 @@ Each agent has an id, a display name, a kind (`llm`, `random`,
 
 Adding an agent mid-experiment is allowed; it starts with USD 500 on the
 day it is added and the dashboard shows its start date.
+
+Agent identity is the config id, not the model id. Every decision stores
+the model id that was configured and the one the API reported, so if a
+model id has to be changed (deprecated, renamed) the agent continues
+under its name and the dashboard marks the day of the change on its line
+and in its history. A genuinely different model gets a new agent id.
+
+Removing an agent means setting `active = false` in config. The agent
+makes no more decisions, keeps its positions, is still valued every day,
+and is shown as retired from that date. Nothing is liquidated or hidden.
 
 ### Storage (SQLite)
 
@@ -284,6 +308,13 @@ overlap.
   asserts on NAV and on the generated HTML containing the right numbers.
 - Real yfinance and OpenRouter clients are thin and are not covered by
   tests here; they are verified by the first workflow run.
+
+### Market data reliability
+
+Yahoo sometimes rate-limits cloud IPs. v1 accepts this: a failed fetch is
+a red workflow run and a `missed` day, both visible. The `MarketData`
+interface and the `source` column on `prices` leave room for a second
+provider later; adding one is not part of this design.
 
 ## Left to the builder
 
