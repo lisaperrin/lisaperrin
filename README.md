@@ -9,7 +9,7 @@ Master's student in Business Informatics at the University of Mannheim, into fin
 - **[PortfolioML](https://github.com/lisaperrin/mpt-machine-learning)** – Hierarchical Risk Parity with capped, ML-generated Black–Litterman views, walk-forward tested against equal-weight, Markowitz and factor portfolios.
 
 **Music**
-- **Virtuelles Orchester** – stage practice in front of a virtual audience on Quest 3 and Vision Pro, featured by Saarländischer Rundfunk. Currently: 1,500 listeners at 90 fps.
+- **Virtuelles Orchester** – stage practice in front of a virtual audience on Quest 3 and Vision Pro. Play in front of 1,500 listeners at 90 fps.
 - **[Mand o'Line](https://bzvs.de/hilfe)** – RAG chatbot for amateur music associations: LangGraph routing, hybrid Weaviate search, reranking.
 - **[SJZO](https://szo-online.de/sjzo) & [BZVS](https://bzvs.de) websites** – a custom WordPress theme for Saarland's youth guitar and mandolin orchestra, and the site of the state association.
 
